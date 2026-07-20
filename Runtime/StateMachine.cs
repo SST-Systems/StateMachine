@@ -1,15 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Zenject;
 
 namespace SST.StateMachine
 {
     /// <summary>
-    /// Base class for an asynchronous state machine. States are instantiated through Zenject (so they can inject their
-    /// own dependencies); entering a state awaits the current state's <see cref="IState.OnExit"/> and then the next
-    /// state's entry method. A transition requested while another is in progress is queued and applied afterwards.
-    /// Derive your machine from this and register states with <see cref="RegisterState{T}"/>.
+    /// Base class for an asynchronous state machine. States are created through an <see cref="IStateFactory"/>
+    /// (by default <see cref="ActivatorStateFactory"/>, which needs a parameterless constructor); supply your own
+    /// factory to build states through a DI container. Entering a state awaits the current state's
+    /// <see cref="IState.OnExit"/> and then the next state's entry method. A transition requested while another is in
+    /// progress is queued and applied afterwards. Derive your machine from this and register states with
+    /// <see cref="RegisterState{T}"/>.
     /// </summary>
     public abstract class StateMachine
     {
@@ -19,7 +20,7 @@ namespace SST.StateMachine
         /// <summary>The state the machine is currently in, or <c>null</c> before the first transition.</summary>
         public IState CurrentState { get; private set; }
 
-        [Inject] private readonly IInstantiator _instantiator;
+        private readonly IStateFactory _stateFactory;
 
         private readonly Dictionary<Type, IState> _states = new();
 
@@ -27,13 +28,26 @@ namespace SST.StateMachine
         private Type _cachedNextState;
 
         /// <summary>
+        /// Creates a machine that instantiates states with a parameterless constructor (<see cref="ActivatorStateFactory"/>).
+        /// </summary>
+        protected StateMachine() : this(new ActivatorStateFactory()) { }
+
+        /// <summary>
+        /// Creates a machine that instantiates states through the given factory.
+        /// </summary>
+        /// <param name="stateFactory">Factory used to create state instances. Falls back to <see cref="ActivatorStateFactory"/> when null.</param>
+        protected StateMachine(IStateFactory stateFactory)
+        {
+            _stateFactory = stateFactory ?? new ActivatorStateFactory();
+        }
+
+        /// <summary>
         /// Pre-instantiates a state and caches it. Optional — unregistered states are created lazily on first entry.
         /// </summary>
         /// <typeparam name="T">State type to create and cache.</typeparam>
         protected void RegisterState<T>() where T : IState
         {
-            T state = _instantiator.Instantiate<T>();
-            _states.Add(typeof(T), state);
+            _states.Add(typeof(T), _stateFactory.Create(typeof(T)));
         }
 
         /// <summary>
@@ -148,7 +162,7 @@ namespace SST.StateMachine
         {
             if (!_states.TryGetValue(type, out IState state))
             {
-                state = (IState)_instantiator.Instantiate(type);
+                state = _stateFactory.Create(type);
                 _states.Add(type, state);
             }
 

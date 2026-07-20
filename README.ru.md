@@ -11,7 +11,7 @@
 
 Асинхронные состояния с ожидаемыми переходами.
 
-Лёгкая асинхронная машина состояний для Unity. Состояния — обычные классы, создаваемые через Zenject, поэтому могут `[Inject]`-ить свои зависимости. Вход в состояние ждёт `OnExit` предыдущего, затем `OnEnter` следующего. Поддерживаются состояния без параметра и с полезной нагрузкой; переход, запрошенный во время другого перехода, безопасно ставится в очередь.
+Лёгкая асинхронная машина состояний для Unity и чистого C#. Состояния — обычные классы, по умолчанию создаются через конструктор без параметров. Вход в состояние ждёт `OnExit` текущего, затем `OnEnter` следующего. Поддерживаются состояния без параметра и с полезной нагрузкой; переход, запрошенный во время другого перехода, ставится в очередь. Нужны зависимости внутри состояний? Подключи `IStateFactory` поверх своего DI-контейнера — интеграция с Zenject поставляется как сэмпл.
 
 ## Содержание
 
@@ -21,7 +21,9 @@
 - [Установка](#установка)
 - [Интерфейсы](#интерфейсы)
 - [StateMachine](#statemachine)
+- [Создание состояний](#создание-состояний)
 - [Использование](#использование)
+- [Сэмплы](#сэмплы)
 - [Примечания](#примечания)
 
 </details>
@@ -38,7 +40,7 @@
 
 Unity 2021.3+
 
-> **Требует** [Zenject / Extenject](https://github.com/Mathijs-Bakker/Extenject) в проекте — UPM не устанавливает его автоматически.
+Ядро без зависимостей — DI-фреймворк не требуется.
 
 ---
 
@@ -60,7 +62,7 @@ Unity 2021.3+
 
 | Член | Назначение |
 |---|---|
-| `RegisterState<T>()` | Заранее создать и закешировать состояние (через Zenject). Необязательно. |
+| `RegisterState<T>()` | Заранее создать и закешировать состояние (через фабрику состояний). Необязательно. |
 | `Enter<TState>()` | Переход в состояние без параметра `IDefaultState`. |
 | `Enter<TState, TPayload>(payload)` | Переход в `IPayloadState<TPayload>`. |
 | `Enter(Type)` / `Enter<TPayload>(Type, payload)` | Те же переходы, но по `Type`. |
@@ -69,44 +71,59 @@ Unity 2021.3+
 
 ---
 
+## Создание состояний
+
+Состояния создаёт `IStateFactory`:
+
+- **`ActivatorStateFactory`** (по умолчанию) — создаёт состояния через `Activator.CreateInstance`, поэтому каждому нужен конструктор без параметров. Используется, когда машина создаётся как `new GameStateMachine()`.
+- **Своя фабрика** — реализуй `IStateFactory`, чтобы создавать состояния через свой DI-контейнер (тогда они получают зависимости через инъекцию), и передай её в конструктор базы: `public GameStateMachine(IStateFactory factory) : base(factory) { }`. Готовая фабрика для Zenject есть в [сэмпле](#сэмплы).
+
+---
+
 ## Использование
 
 ```csharp
-// 1. Опиши состояния — создаются Zenject, поэтому могут инжектить зависимости
+// 1. Опиши состояния — обычные классы с конструктором без параметров
 public class MenuState : IDefaultState
 {
-    [Inject] private readonly IUiService _ui;
-
-    public async Task OnEnter() => await _ui.ShowMenu();
-    public Task OnExit() => _ui.HideMenu();
+    public Task OnEnter() => ShowMenu();
+    public Task OnExit()  => HideMenu();
 }
 
 public class LevelState : IPayloadState<int>
 {
-    public async Task OnEnter(int levelId) => await LevelLoader.Load(levelId);
+    public Task OnEnter(int levelId) => LevelLoader.Load(levelId);
 }
 
 // 2. Унаследуй машину и зарегистрируй состояния
 public class GameStateMachine : StateMachine
 {
-    public void Setup()
+    public GameStateMachine()            // использует дефолтную Activator-фабрику
     {
         RegisterState<MenuState>();
         RegisterState<LevelState>();
     }
 }
 
-// 3. Машина инжектит IInstantiator, поэтому создавай её через Zenject.
-//    Переходы ожидаются через await:
-await _gameStateMachine.Enter<MenuState>();
-await _gameStateMachine.Enter<LevelState, int>(3);
+// 3. Создай и запускай — переходы ожидаются через await
+var machine = new GameStateMachine();
+await machine.Enter<MenuState>();
+await machine.Enter<LevelState, int>(3);
 ```
+
+Нужны зависимости через инъекцию в состояниях? Передай `IStateFactory` в конструктор базы — смотри сэмпл [Zenject for StateMachine](Samples~/Zenject%20for%20StateMachine/README.ru.md).
+
+---
+
+## Сэмплы
+
+**[Zenject for StateMachine](Samples~/Zenject%20for%20StateMachine/README.ru.md)** — `ZenjectStateFactory` (поверх `IInstantiator`, чтобы состояния могли `[Inject]`-ить зависимости), инсталлер и пример машины. Импортируй через `Window → Package Manager` → выбери **StateMachine** → вкладка **Samples**.
 
 ---
 
 ## Примечания
 
-- Машина инжектит `IInstantiator` — создавай её через контейнер Zenject (забайндь или `Instantiate`). Состояния создаются так же, поэтому их поля `[Inject]` заполняются.
+- По умолчанию состояния создаются `ActivatorStateFactory`, поэтому им нужен конструктор без параметров; для инъекции зависимостей передай свою `IStateFactory`.
 - `RegisterState<T>()` — необязательная предрегистрация; незарегистрированное состояние создаётся лениво при первом `Enter`.
 - Повторный вход в текущее состояние ничего не делает. Вызов `Enter` во время идущего перехода ставит цель в очередь и выполняет её после завершения текущего перехода (хранится только последний запрос).
 

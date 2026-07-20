@@ -1,0 +1,17 @@
+{
+    "name": "SST.StateMachine.Samples.ZenjectForStateMachine",
+    "rootNamespace": "SST.StateMachine.Samples.ZenjectForStateMachine",
+    "references": [
+        "SST.StateMachine",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

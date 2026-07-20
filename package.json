@@ -2,7 +2,7 @@
   "name": "com.sst-systems.statemachine",
   "version": "1.0.0",
   "displayName": "StateMachine",
-  "description": "Lightweight async state machine for Unity built on Zenject. States are DI-instantiated; transitions await OnExit/OnEnter, support typed payloads, and queue re-entrant transitions.",
+  "description": "Lightweight async state machine for Unity and pure C#. States are created through a pluggable IStateFactory (parameterless by default); transitions await OnExit/OnEnter, support typed payloads, and queue re-entrant transitions. DI-free core; an optional Zenject integration ships as a sample.",
   "unity": "2021.3",
   "author": {
     "name": "SST Systems",
@@ -13,11 +13,18 @@
     "state-machine",
     "fsm",
     "async",
-    "zenject",
-    "states"
+    "states",
+    "di-agnostic"
   ],
   "documentationUrl": "https://github.com/SST-Systems/StateMachine/blob/main/README.md",
   "changelogUrl": "https://github.com/SST-Systems/StateMachine/releases",
   "licensesUrl": "https://github.com/SST-Systems/StateMachine/blob/main/LICENSE.md",
-  "dependencies": {}
+  "dependencies": {},
+  "samples": [
+    {
+      "displayName": "Zenject for StateMachine",
+      "description": "Zenject DI container integration - a state factory backed by IInstantiator (so states can inject dependencies), an installer, and a sample machine.",
+      "path": "Samples~/Zenject for StateMachine"
+    }
+  ]
 }

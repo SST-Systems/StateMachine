@@ -1,0 +1,23 @@
+{
+  "name": "com.sst-systems.statemachine",
+  "version": "1.0.0",
+  "displayName": "StateMachine",
+  "description": "Lightweight async state machine for Unity built on Zenject. States are DI-instantiated; transitions await OnExit/OnEnter, support typed payloads, and queue re-entrant transitions.",
+  "unity": "2021.3",
+  "author": {
+    "name": "SST Systems",
+    "email": "egor.schesterikov@mail.ru",
+    "url": "https://github.com/SST-Systems"
+  },
+  "keywords": [
+    "state-machine",
+    "fsm",
+    "async",
+    "zenject",
+    "states"
+  ],
+  "documentationUrl": "https://github.com/SST-Systems/StateMachine/blob/main/README.md",
+  "changelogUrl": "https://github.com/SST-Systems/StateMachine/releases",
+  "licensesUrl": "https://github.com/SST-Systems/StateMachine/blob/main/LICENSE.md",
+  "dependencies": {}
+}

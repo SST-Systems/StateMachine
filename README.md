@@ -11,7 +11,7 @@
 
 Async states with awaited transitions.
 
-A lightweight async state machine for Unity and pure C#. States are plain classes — by default created with a parameterless constructor. Entering a state awaits the current state's `OnExit`, then the next state's `OnEnter`. Parameterless and payload-carrying states are both supported, and a transition requested mid-transition is queued. Need dependencies inside your states? Plug in an `IStateFactory` backed by your DI container — a Zenject integration ships as a sample.
+A lightweight async state machine for Unity and pure C#. States are plain classes — by default created with a parameterless constructor. Entering a state awaits the current state's `OnExit`, then the next state's `OnEnter`. Parameterless and payload-carrying states are both supported, and a transition requested mid-transition is queued. Need dependencies inside your states? Plug in an `IStateFactory` backed by your DI container of choice.
 
 ## Table Of Contents
 

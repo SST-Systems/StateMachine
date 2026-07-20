@@ -2,7 +2,7 @@
   "name": "com.sst-systems.statemachine",
   "version": "1.0.0",
   "displayName": "StateMachine",
-  "description": "Lightweight async state machine for Unity and pure C#. States are created through a pluggable IStateFactory (parameterless by default); transitions await OnExit/OnEnter, support typed payloads, and queue re-entrant transitions. DI-free core; an optional Zenject integration ships as a sample.",
+  "description": "Lightweight async state machine for Unity and pure C#. States are created through a pluggable IStateFactory (parameterless by default); transitions await OnExit/OnEnter, support typed payloads, and queue re-entrant transitions. DI-agnostic core — plug in your own state factory to build states through any DI container.",
   "unity": "2021.3",
   "author": {
     "name": "SST Systems",
